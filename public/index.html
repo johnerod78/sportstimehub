@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clock In/Out System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #dbeafe;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-light: #fee2e2;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: all 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-light: #1e3a5f;
+      --success: #22c55e;
+      --success-hover: #4ade80;
+      --success-light: #14532d;
+      --danger: #ef4444;
+      --danger-hover: #f87171;
+      --danger-light: #7f1d1d;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: var(--transition);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 40px 32px;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--primary-light);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--primary);
+    }
+
+    .logo h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .logo p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: var(--transition);
+    }
+
+    .tab.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .tab:not(.active):hover {
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-group input.error {
+      border-color: var(--danger);
+    }
+
+    .error-message {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    .btn-loading {
+      position: relative;
+      color: transparent !important;
+    }
+
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .clock-status {
+      text-align: center;
+      padding: 24px;
+      background: var(--bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-dot.active {
+      background: var(--success);
+      box-shadow: 0 0 0 4px var(--success-light);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .status-dot.inactive {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px var(--danger-light);
+    }
+
+    .clock-time {
+      font-size: 3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .clock-date {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .last-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: var(--card-bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-top: 16px;
+      font-size: 0.875rem;
+    }
+
+    .last-action-label {
+      color: var(--text-muted);
+    }
+
+    .last-action-value {
+      font-weight: 600;
+    }
+
+    .last-action-value.clock-in {
+      color: var(--success);
+    }
+
+    .last-action-value.clock-out {
+      color: var(--danger);
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .history-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .history-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .history-list {
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+    }
+
+    .history-action {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+    }
+
+    .history-icon.clock-in {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .history-icon.clock-out {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .history-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-type {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .history-time {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .logout-btn:hover {
+      background: var(--danger-light);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 24px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+      color: white;
+    }
+
+    .toast.error {
+      background: var(--danger);
+      color: white;
+    }
+
+    .toast.info {
+      background: var(--primary);
+      color: white;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 24px 20px;
+      }
+
+      .clock-time {
+        font-size: 2.5rem;
+      }
+
+      .action-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <!-- Auth View -->
+      <div id="authView">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h1>Clock In/Out</h1>
+          <p>Track your work hours securely</p>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Login</button>
+          <button class="tab" data-tab="register">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" name="username" autocomplete="username" placeholder="Enter your username" required>
+            <div class="error-message" id="loginUsernameError"></div>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <div class="error-message" id="loginPasswordError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="loginBtn">Login</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <label for="registerUsername">Username</label>
+            <input type="text" id="registerUsername" name="username" autocomplete="username" placeholder="Choose a username (3-50 chars)" required minlength="3" maxlength="50">
+            <div class="error-message" id="registerUsernameError"></div>
+          </div>
+          <div class="form-group">
+            <label for="registerPassword">Password</label>
+            <input type="password" id="registerPassword" name="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8">
+            <div class="error-message" id="registerPasswordError"></div>
+          </div>
+          <div class="form-group">
+            <label for="registerConfirmPassword">Confirm Password</label>
+            <input type="password" id="registerConfirmPassword" name="confirmPassword" autocomplete="new-password" placeholder="Confirm your password" required>
+            <div class="error-message" id="registerConfirmPasswordError"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="registerBtn">Create Account</button>
+        </form>
+      </div>
+
+      <!-- Clock View -->
+      <div id="clockView" class="hidden">
+        <div class="user-info">
+          <span class="user-name" id="displayUsername"></span>
+          <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+
+        <div class="clock-status">
+          <div class="status-indicator">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Clocked Out</span>
+          </div>
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate"></div>
+
+          <div class="last-action" id="lastAction" style="display: none;">
+            <span class="last-action-label">Last action:</span>
+            <span class="last-action-value" id="lastActionValue"></span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-success" id="clockInBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+              <line x1="6" y1="10" x2="6.01" y2="10"></line>
+              <line x1="10" y1="10" x2="10.01" y2="10"></line>
+              <line x1="14" y1="10" x2="14.01" y2="10"></line>
+              <line x1="18" y1="10" x2="18.01" y2="10"></line>
+              <line x1="6" y1="14" x2="6.01" y2="14"></line>
+              <line x1="10" y1="14" x2="10.01" y2="14"></line>
+              <line x1="14" y1="14" x2="14.01" y2="14"></line>
+              <line x1="18" y1="14" x2="18.01" y2="14"></line>
+              <line x1="6" y1="18" x2="6.01" y2="18"></line>
+              <line x1="10" y1="18" x2="10.01" y2="18"></line>
+              <line x1="14" y1="18" x2="14.01" y2="18"></line>
+              <line x1="18" y1="18" x2="18.01" y2="18"></line>
+            </svg>
+            Clock In
+          </button>
+          <button class="btn btn-danger" id="clockOutBtn" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+              <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+            </svg>
+            Clock Out
+          </button>
+        </div>
+
+        <div class="history-section">
+          <div class="history-header">
+            <h3>Recent Activity</h3>
+            <button class="btn btn-secondary" id="refreshHistoryBtn" style="padding: 6px 12px; font-size: 0.75rem;">
+              Refresh
+            </button>
+          </div>
+          <div class="history-list" id="historyList">
+            <div style="text-align: center; color: var(--text-muted); padding: 20px;">Loading history...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // State
+    let currentUser = null;
+    let clockInterval = null;
+    let isClockedIn = false;
+
+    // DOM Elements
+    const authView = document.getElementById('authView');
+    const clockView = document.getElementById('clockView');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const tabs = document.querySelectorAll('.tab');
+
+    // Toast
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        const tabName = tab.dataset.tab;
+        loginForm.classList.toggle('hidden', tabName !== 'login');
+        registerForm.classList.toggle('hidden', tabName !== 'register');
+        clearErrors();
+      });
+    });
+
+    // Clear errors
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(el => el.classList.remove('visible'));
+      document.querySelectorAll('input.error').forEach(el => el.classList.remove('error'));
+    }
+
+    // Show error
+    function showError(inputId, message) {
+      const input = document.getElementById(inputId);
+      const errorEl = document.getElementById(inputId + 'Error');
+      input.classList.add('error');
+      errorEl.textContent = message;
+      errorEl.classList.add('visible');
+    }
+
+    // Set button loading
+    function setButtonLoading(btn, loading) {
+      if (loading) {
+        btn.classList.add('btn-loading');
+        btn.disabled = true;
+      } else {
+        btn.classList.remove('btn-loading');
+        btn.disabled = false;
+      }
+    }
+
+    // API calls
+    async function api(endpoint, options = {}) {
+      const res = await fetch('/api' + endpoint, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers,
+        },
+        credentials: 'include',
+        ...options,
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Request failed');
+      }
+
+      return data;
+    }
+
+    // Login
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const btn = document.getElementById('loginBtn');
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username) return showError('loginUsername', 'Username is required');
+      if (!password) return showError('loginPassword', 'Password is required');
+
+      setButtonLoading(btn, true);
+
+      try {
+        await api('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password }),
+        });
+        showToast('Welcome back!', 'success');
+        await loadUser();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Register
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const btn = document.getElementById('registerBtn');
+      const username = document.getElementById('registerUsername').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+
+      if (!username) return showError('registerUsername', 'Username is required');
+      if (username.length < 3) return showError('registerUsername', 'Username must be at least 3 characters');
+      if (!password) return showError('registerPassword', 'Password is required');
+      if (password.length < 8) return showError('registerPassword', 'Password must be at least 8 characters');
+      if (password !== confirmPassword) return showError('registerConfirmPassword', 'Passwords do not match');
+
+      setButtonLoading(btn, true);
+
+      try {
+        await api('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, password }),
+        });
+        showToast('Account created successfully!', 'success');
+        await loadUser();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await api('/auth/logout', { method: 'POST' });
+        showToast('Logged out', 'info');
+        currentUser = null;
+        showAuthView();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    // Load user
+    async function loadUser() {
+      try {
+        const data = await api('/auth/me');
+        currentUser = data.user;
+        showClockView();
+        await loadClockStatus();
+        await loadHistory();
+      } catch (err) {
+        showAuthView();
+      }
+    }
+
+    // Show views
+    function showAuthView() {
+      authView.classList.remove('hidden');
+      clockView.classList.add('hidden');
+      stopClock();
+    }
+
+    function showClockView() {
+      authView.classList.add('hidden');
+      clockView.classList.remove('hidden');
+      document.getElementById('displayUsername').textContent = currentUser.username;
+      startClock();
+    }
+
+    // Clock
+    function startClock() {
+      updateClock();
+      clockInterval = setInterval(updateClock, 1000);
+    }
+
+    function stopClock() {
+      if (clockInterval) clearInterval(clockInterval);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+    }
+
+    // Load clock status
+    async function loadClockStatus() {
+      try {
+        const data = await api('/clock/history');
+        const history = data.history || [];
+
+        if (history.length > 0) {
+          const lastEntry = history[0].entry;
+          isClockedIn = lastEntry.includes('CLOCK IN');
+
+          const dot = document.getElementById('statusDot');
+          const text = document.getElementById('statusText');
+          const clockInBtn = document.getElementById('clockInBtn');
+          const clockOutBtn = document.getElementById('clockOutBtn');
+          const lastAction = document.getElementById('lastAction');
+          const lastActionValue = document.getElementById('lastActionValue');
+
+          if (isClockedIn) {
+            dot.classList.add('active');
+            dot.classList.remove('inactive');
+            text.textContent = 'Clocked In';
+            clockInBtn.disabled = true;
+            clockOutBtn.disabled = false;
+          } else {
+            dot.classList.add('inactive');
+            dot.classList.remove('active');
+            text.textContent = 'Clocked Out';
+            clockInBtn.disabled = false;
+            clockOutBtn.disabled = true;
+          }
+
+          lastAction.style.display = 'flex';
+          lastActionValue.textContent = lastEntry;
+          lastActionValue.className = 'last-action-value ' + (isClockedIn ? 'clock-in' : 'clock-out');
+        }
+      } catch (err) {
+        console.error('Failed to load clock status:', err);
+      }
+    }
+
+    // Clock In
+    document.getElementById('clockInBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('clockInBtn');
+      setButtonLoading(btn, true);
+
+      try {
+        await api('/clock/in', { method: 'POST' });
+        showToast('Clocked in successfully!', 'success');
+        await loadClockStatus();
+        await loadHistory();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Clock Out
+    document.getElementById('clockOutBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('clockOutBtn');
+      setButtonLoading(btn, true);
+
+      try {
+        await api('/clock/out', { method: 'POST' });
+        showToast('Clocked out successfully!', 'success');
+        await loadClockStatus();
+        await loadHistory();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+
+    // Load history
+    async function loadHistory() {
+      try {
+        const data = await api('/clock/history');
+        const history = data.history || [];
+        const list = document.getElementById('historyList');
+
+        if (history.length === 0) {
+          list.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px;">No clock entries yet</div>';
+          return;
+        }
+
+        list.innerHTML = history.map(item => {
+          const isClockIn = item.entry.includes('CLOCK IN');
+          const icon = isClockIn
+            ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect><line x1="6" y1="10" x2="6.01" y2="10"></line><line x1="10" y1="10" x2="10.01" y2="10"></line><line x1="14" y1="10" x2="14.01" y2="10"></line><line x1="18" y1="10" x2="18.01" y2="10"></line><line x1="6" y1="14" x2="6.01" y2="14"></line><line x1="10" y1="14" x2="10.01" y2="14"></line><line x1="14" y1="14" x2="14.01" y2="14"></line><line x1="18" y1="14" x2="18.01" y2="14"></line><line x1="6" y1="18" x2="6.01" y2="18"></line><line x1="10" y1="18" x2="10.01" y2="18"></line><line x1="14" y1="18" x2="14.01" y2="18"></line><line x1="18" y1="18" x2="18.01" y2="18"></line></svg>'
+            : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line></svg>';
+
+          return `
+            <div class="history-item">
+              <div class="history-action">
+                <div class="history-icon ${isClockIn ? 'clock-in' : 'clock-out'}">${icon}</div>
+                <div class="history-details">
+                  <span class="history-type">${isClockIn ? 'Clock In' : 'Clock Out'}</span>
+                  <span class="history-time">${item.entry.replace('CLOCK IN - ', '').replace('CLOCK OUT - ', '')}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        document.getElementById('historyList').innerHTML = '<div style="text-align: center; color: var(--danger); padding: 20px;">Failed to load history</div>';
+      }
+    }
+
+    document.getElementById('refreshHistoryBtn').addEventListener('click', loadHistory);
+
+    // Initialize
+    loadUser();
+  </script>
+</body>
+</html>
